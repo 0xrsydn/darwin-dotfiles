@@ -10,6 +10,14 @@
     withPython3 = true;
     withRuby = true;
 
+    # mdx-language-server needs a TypeScript install; projects without one in
+    # node_modules fall back to this (see mdx_analyzer in plugins/lsp.lua).
+    extraWrapperArgs = [
+      "--set"
+      "NVIM_TYPESCRIPT_TSDK"
+      "${pkgs.typescript}/lib/node_modules/typescript/lib"
+    ];
+
     plugins = with pkgs.vimPlugins; [
       # Native extensions that need building
       telescope-fzf-native-nvim

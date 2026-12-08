@@ -105,6 +105,15 @@ return {
       -- MDX
       lspconfig.mdx_analyzer.setup({
         capabilities = capabilities,
+        -- Prefer the project's TypeScript; otherwise use the Nix one, since the
+        -- server fails to start without a tsdk.
+        before_init = function(_, config)
+          local ts = config.init_options.typescript
+          if not ts.tsdk or ts.tsdk == "" then
+            local tsdk = require("lspconfig.util").get_typescript_server_path(config.root_dir)
+            ts.tsdk = tsdk ~= "" and tsdk or vim.env.NVIM_TYPESCRIPT_TSDK
+          end
+        end,
       })
 
       -- Harper grammar checking for prose. Keep the profile quiet so it does

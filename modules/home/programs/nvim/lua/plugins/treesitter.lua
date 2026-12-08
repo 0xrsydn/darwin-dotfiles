@@ -51,7 +51,6 @@ return {
   -- MDX syntax highlighting (uses markdown treesitter + TSX injections)
   {
     "davidmh/mdx.nvim",
-    config = true,
     dependencies = { "nvim-treesitter/nvim-treesitter" },
   },
 }
