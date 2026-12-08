@@ -116,6 +116,14 @@ return {
         end,
       })
 
+      -- Markdown links: follow [[wiki links]] and [text](file.md#heading)
+      -- with gd, list backlinks with gr, complete note names and headings.
+      -- mdx.nvim sets the "mdx" filetype, so list it alongside markdown.
+      lspconfig.marksman.setup({
+        capabilities = capabilities,
+        filetypes = { "markdown", "markdown.mdx", "mdx" },
+      })
+
       -- Harper grammar checking for prose. Keep the profile quiet so it does
       -- not enforce capitalization, spelling, sentence length, or house style.
       lspconfig.harper_ls.setup({

@@ -30,6 +30,7 @@
       pyright
       nodePackages.typescript-language-server
       mdx-language-server
+      marksman # Markdown links, [[wiki links]], headings, references
       harper # Grammar checking for Markdown and text
       rust-analyzer
       gopls
