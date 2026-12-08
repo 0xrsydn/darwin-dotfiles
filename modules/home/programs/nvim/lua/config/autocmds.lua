@@ -1,16 +1,8 @@
--- Essential autocommands (minimal)
-local autocmd = vim.api.nvim_create_autocmd
-
--- Highlight on yank
-autocmd("TextYankPost", {
-  callback = function()
-    vim.highlight.on_yank()
-  end,
-})
+-- Loaded by LazyVim after its own autocommands (lazyvim/config/autocmds.lua).
 
 -- Prose: wrap at word boundaries, keep list indents on wrapped lines, and let
 -- render-markdown conceal markup (the cursor line always shows raw text).
-autocmd("FileType", {
+vim.api.nvim_create_autocmd("FileType", {
   pattern = { "markdown", "mdx" },
   callback = function()
     vim.opt_local.wrap = true

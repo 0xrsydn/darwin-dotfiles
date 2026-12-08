@@ -20,7 +20,6 @@
 
     plugins = with pkgs.vimPlugins; [
       # Native extensions that need building
-      telescope-fzf-native-nvim
       blink-cmp # Pre-built with Rust backend for fast fuzzy matching
     ];
 
