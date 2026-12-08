@@ -11,8 +11,12 @@ let
 in
 {
   cf = pkgs.callPackage ./cf.nix { };
+  leaf = pkgs.callPackage ./leaf.nix { };
   pikpak-cli = pkgs.callPackage ./pikpak-cli.nix { };
 }
 // lib.optionalAttrs hasCodex {
   codex = pkgs.callPackage ./codex.nix { inherit llm-agents; };
+}
+// lib.optionalAttrs pkgs.stdenv.hostPlatform.isDarwin {
+  terminal-browser = pkgs.callPackage ./terminal-browser.nix { };
 }
