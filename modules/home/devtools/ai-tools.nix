@@ -283,6 +283,7 @@ in
       llmPkgs.herdr # latest - terminal agent multiplexer
       llmPkgs.grok
       llmPkgs.omp # latest - oh-my-pi terminal coding agent
+      llmPkgs.antigravity-cli # latest - Google Antigravity CLI (`agy`)
       customPkgs.pikpak-cli
     ]
     ++ zaiWrapperPackages
@@ -327,6 +328,10 @@ in
       (mkIf cfg.piExtensions.enable {
         ".pi/agent/extensions" = {
           source = cfg.piExtensions.source;
+          recursive = true;
+        };
+        ".pi/agent/extensions/pi-visual" = {
+          source = inputs.personal-clan.packages.${system}.pi-visual;
           recursive = true;
         };
       })
