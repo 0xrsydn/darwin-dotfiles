@@ -1,5 +1,6 @@
--- Rex server configuration for this Mac, linked to ~/.config/rex/init.lua by
--- default.nix. After a rebuild, run `rex config reload`.
+-- Rex hermes-vm actions and keybindings for this Mac, linked to
+-- ~/.config/rex/hermes.lua and loaded by ~/.config/rex/init.lua.
+-- After a rebuild, run `rex config reload`.
 --
 -- The app resolves keys with this Mac's keymap even while a hermes-vm
 -- session is in front, so hermes-vm's own bindings never fire from here.
@@ -84,8 +85,22 @@ local function hermes_json(argv)
   return decode(r.stdout), r
 end
 
+local USER = os.getenv("USER") or "rasyidanakbar"
+local LOCAL_PATH_PREPEND = {
+  "/etc/profiles/per-user/" .. USER .. "/bin",
+  "/run/current-system/sw/bin",
+  HOME .. "/.local/bin",
+  HOME .. "/.cargo/bin",
+  "/opt/homebrew/bin",
+  "/usr/local/bin",
+}
+
+local function is_hermes(ctx)
+  return ctx.server ~= nil and ctx.server:find("hermes-vm", 1, true) == 1
+end
+
 local function require_hermes(ctx)
-  if ctx.server == nil or ctx.server:find("hermes-vm", 1, true) ~= 1 then
+  if not is_hermes(ctx) then
     error("Switch to a hermes-vm session first.", 0)
   end
 end
@@ -128,15 +143,44 @@ local function run_remote(ctx, name, args)
   end
 end
 
+local FALLBACK_BINDINGS = {
+  { keys = { "cmd+shift+e" }, action = "rex_tree_toggle" },
+  { keys = { "cmd+shift+o" }, action = "rex_tree_find" },
+  { keys = { "ctrl+cmd+right" }, action = "rex_tree_wider" },
+  { keys = { "ctrl+cmd+left" }, action = "rex_tree_narrower" },
+  { keys = { "alt+cmd+[KeyV]" }, action = "open_nvim" },
+}
+
+local local_handlers = {}
+local rex_tree_path = HOME .. "/.config/rex/rex_tree.lua"
+local tree_ok, tree_mod = pcall(dofile, rex_tree_path)
+if tree_ok and type(tree_mod) == "table" and type(tree_mod.setup) == "function" then
+  local_handlers = tree_mod.setup{
+    bind = false,
+    rex_bin = REX,
+    path_prepend = LOCAL_PATH_PREPEND,
+    dispatch = function(name, ctx, args, run_local)
+      if is_hermes(ctx) then
+        return run_remote(ctx, name, args)
+      end
+      return run_local(ctx, args)
+    end,
+  } or {}
+end
+
 -- One action runs any hermes-vm action: keys pass its name as `action`, and
--- the command palette asks for one.
+-- the command palette asks for one. Actions that also exist locally (rex-tree,
+-- open_nvim) run directly on this Mac when a local tab is focused.
 rex.action{
   name = "hermes",
   title = "hermes-vm: Run Action…",
   category = "hermes-vm",
   run = function(ctx, args)
-    require_hermes(ctx)
     local name = args.action
+    if name ~= nil and not is_hermes(ctx) and local_handlers[name] ~= nil then
+      return local_handlers[name](ctx, args.args or {})
+    end
+    require_hermes(ctx)
     if name == nil then
       local list = hermes_json({ "actions", "--json" })
       local items = {}
@@ -171,14 +215,74 @@ local function hermes_bindings()
   return (cached and cached.bindings) or {}, "cache"
 end
 
+local DIRECT_ACTIONS = {}
+for name in pairs(local_handlers) do
+  DIRECT_ACTIONS[name] = true
+end
+
+local function register_hermes_proxy(spec)
+  DIRECT_ACTIONS[spec.name] = true
+  rex.action{
+    name = spec.name,
+    title = spec.title,
+    description = spec.description,
+    category = spec.category,
+    keywords = spec.keywords,
+    run = function(ctx, args)
+      return run_remote(ctx, spec.name, args)
+    end,
+  }
+end
+
+register_hermes_proxy{
+  name = "deploy_machine",
+  title = "Fleet: Deploy Machine…",
+  description = "Build and deploy a machine from main@origin on hermes-vm.",
+  category = "Fleet",
+  keywords = "fleet deploy build machine clan hermes nixos",
+}
+
+register_hermes_proxy{
+  name = "attach_agent",
+  title = "Agents: Attach hc Terminal…",
+  description = "Pick a live herdr-core terminal on hermes-vm and attach to it.",
+  category = "Agents",
+  keywords = "agent hc herdr attach terminal hermes",
+}
+
 local bindings, from = hermes_bindings()
+local bound_actions = {}
 local count = 0
 for _, b in ipairs(bindings) do
   -- Only hermes-vm's own init.lua actions, outside modes. A dotted action
   -- is the app's or a block's, which this Mac's keymap already handles.
   if b.mode == nil and b.action ~= nil and not b.action:find(".", 1, true) then
-    rex.bind(table.concat(b.keys, ">"), "hermes", { action = b.action, args = b.args })
+    local key = table.concat(b.keys, ">")
+    if DIRECT_ACTIONS[b.action] then
+      rex.bind(key, b.action, b.args)
+    else
+      rex.bind(key, "hermes", { action = b.action, args = b.args })
+    end
+    bound_actions[b.action] = true
+    count = count + 1
+  end
+end
+for _, fb in ipairs(FALLBACK_BINDINGS) do
+  if not bound_actions[fb.action] then
+    local key = table.concat(fb.keys, ">")
+    if DIRECT_ACTIONS[fb.action] then
+      rex.bind(key, fb.action)
+    else
+      rex.bind(key, "hermes", { action = fb.action })
+    end
     count = count + 1
   end
 end
 rex.log("copied " .. count .. " hermes-vm bindings from " .. from)
+
+-- Terminal Browser actions and keys. Loaded last so its keys stay on top of
+-- the copied hermes-vm bindings.
+local browser_ok, browser_err = pcall(dofile, HOME .. "/.config/rex/browser.lua")
+if not browser_ok then
+  rex.log("terminal-browser config not loaded: " .. tostring(browser_err))
+end
