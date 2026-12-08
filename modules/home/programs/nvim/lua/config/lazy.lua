@@ -26,6 +26,13 @@ require("lazy").setup({
   },
 
 
+  -- In the dotfiles checkout, keep the lockfile in the repo so :Lazy update
+  -- shows up in git; elsewhere use Home Manager's writable copy.
+  lockfile = (function()
+    local repo_lock = vim.fn.expand("~/Development/dotfiles/modules/home/programs/nvim/lazy-lock.json")
+    return vim.uv.fs_stat(repo_lock) and repo_lock or vim.fn.stdpath("config") .. "/lazy-lock.json"
+  end)(),
+
   defaults = {
     lazy = false,
     version = false,
