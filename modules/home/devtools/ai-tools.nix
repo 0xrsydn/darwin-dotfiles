@@ -198,14 +198,14 @@ in
           enable = mkEnableOption "Install the global pi extensions directory.";
           source = mkOption {
             type = types.path;
-            default = ../../../pi/extensions;
+            default = inputs.personal-clan.outPath + "/pi/extensions";
             description = "Source directory for the global pi extensions tree.";
           };
         };
       };
       default = {
         enable = true;
-        source = ../../../pi/extensions;
+        source = inputs.personal-clan.outPath + "/pi/extensions";
       };
       description = "Configuration for the global pi extensions directory deployment.";
     };

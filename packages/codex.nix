@@ -30,7 +30,10 @@ pkgs.runCommand "codex-${upstream.version}"
       source=${upstream}/libexec/codex/bin
     fi
     # Copy real executables: daemon provisioning rejects escaping symlinks.
-    cp -L "$source/codex" "$source/codex-code-mode-host" "$source/logs_client" "$out/bin/"
+    cp -L "$source/codex" "$source/codex-code-mode-host" "$out/bin/"
+    if [ -e "$source/logs_client" ]; then
+      cp -L "$source/logs_client" "$out/bin/"
+    fi
     cp -L ${pkgs.ripgrep}/bin/rg "$out/codex-path/rg"
     cp ${manifest} "$out/codex-package.json"
     ${pkgs.lib.optionalString pkgs.stdenv.hostPlatform.isLinux ''
