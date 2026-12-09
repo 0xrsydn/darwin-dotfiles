@@ -1113,11 +1113,11 @@
         "rex": "rex"
       },
       "locked": {
-        "lastModified": 1796810595,
-        "narHash": "sha256-EERw5tN4yerxdfFMLxoXfu8GJkFnapO7m8I9jcImk0Y=",
+        "lastModified": 1796813951,
+        "narHash": "sha256-HdQCiiG8aEfdNv31oGmoyM4FuSwyc5v2AFwfIgBXc1M=",
         "ref": "refs/heads/main",
-        "rev": "940393606fb9497666659934a0bec4194036d0b9",
-        "revCount": 1230,
+        "rev": "f3c765d23c140f7fb869b730b6d5cfbe0ce37c6e",
+        "revCount": 1231,
         "type": "git",
         "url": "ssh://git@git.rasyidanaf.com/0xrsydn/personal-clan-nix.git"
       },

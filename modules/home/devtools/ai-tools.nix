@@ -311,9 +311,10 @@ in
           ${lib.getExe llmPkgs.pi} install npm:@ff-labs/pi-fff@0.9.4
         ${lib.getExe llmPkgs.pi} list | ${pkgs.gnugrep}/bin/grep -q '@juicesharp/rpiv-ask-user-question' || \
           ${lib.getExe llmPkgs.pi} install npm:@juicesharp/rpiv-ask-user-question@1.20.0
-        # Install pstack once as a package, not as a copied local extension.
-        ${lib.getExe llmPkgs.pi} list | ${pkgs.gnugrep}/bin/grep -Fq 'git:github.com/0xrsydn/pstack-pi@v0.16.0' || \
-          ${lib.getExe llmPkgs.pi} install git:github.com/0xrsydn/pstack-pi@v0.16.0
+        # pstack comes from the gated extension; drop the old package install.
+        if ${lib.getExe llmPkgs.pi} list | ${pkgs.gnugrep}/bin/grep -Fq 'git:github.com/0xrsydn/pstack-pi'; then
+          ${lib.getExe llmPkgs.pi} remove git:github.com/0xrsydn/pstack-pi@v0.16.0 || true
+        fi
       fi
     '';
 
@@ -339,6 +340,10 @@ in
         };
         ".pi/agent/extensions/pi-visual" = {
           source = inputs.personal-clan.packages.${system}.pi-visual;
+          recursive = true;
+        };
+        ".pi/agent/extensions/pstack-gate" = {
+          source = inputs.personal-clan.packages.${system}.pi-pstack-gate;
           recursive = true;
         };
       })
