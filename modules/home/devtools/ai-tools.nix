@@ -18,6 +18,13 @@ let
   cfg = config.rsydn.aiTools;
   system = pkgs.stdenv.hostPlatform.system;
 
+  # Shared extensions come from personal-clan; the local tree keeps the rest.
+  piExtensionsTree = pkgs.runCommand "pi-extensions" { } ''
+    mkdir -p $out
+    cp -r ${../../../pi/extensions}/. $out/
+    cp -r ${inputs.personal-clan.outPath + "/pi/extensions"}/. $out/
+  '';
+
   # Latest llm-agents for most tools
   llmPkgs = inputs.llm-agents.packages.${system};
   # Pinned llm-agents for Claude Code 2.0.64
@@ -197,15 +204,15 @@ in
         options = {
           enable = mkEnableOption "Install the global pi extensions directory.";
           source = mkOption {
-            type = types.path;
-            default = inputs.personal-clan.outPath + "/pi/extensions";
+            type = types.either types.path types.package;
+            default = piExtensionsTree;
             description = "Source directory for the global pi extensions tree.";
           };
         };
       };
       default = {
         enable = true;
-        source = inputs.personal-clan.outPath + "/pi/extensions";
+        source = piExtensionsTree;
       };
       description = "Configuration for the global pi extensions directory deployment.";
     };
