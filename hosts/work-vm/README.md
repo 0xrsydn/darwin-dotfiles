@@ -88,8 +88,8 @@ Keep repos under `~/code` on the VM's own disk, not under `/Users`.
 
 ## Browse company sites
 
-Run `work-browser` on the Mac. It opens a separate Brave profile
-(`~/.local/share/brave-work`) that sends traffic and DNS through the VM.
+Run `work-browser` on the Mac. It opens a separate Helium profile
+(`~/.local/share/helium-work`) that sends traffic and DNS through the VM.
 
 ## Forward Mac tools through the VM
 

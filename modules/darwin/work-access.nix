@@ -1,7 +1,7 @@
 # Mac side of the work VM (hosts/work-vm). Both commands use the VM's SOCKS
 # proxy, so company traffic goes through its Cloudflare One tunnel and
 # personal traffic does not:
-# - work-browser: a separate Brave profile
+# - work-browser: a separate Helium profile
 # - work-proxy <command>: one CLI command with proxy variables set
 {
   config,
@@ -21,8 +21,8 @@ let
   proxyAddress = "${cfg.proxyHost}:${toString cfg.proxyPort}";
 
   workBrowser = pkgs.writeShellScriptBin "work-browser" ''
-    exec /usr/bin/open -na "Brave Browser" --args \
-      --user-data-dir="$HOME/.local/share/brave-work" \
+    exec /usr/bin/open -na "Helium" --args \
+      --user-data-dir="$HOME/.local/share/helium-work" \
       --proxy-server="socks5://${proxyAddress}" \
       "$@"
   '';
